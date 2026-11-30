@@ -94,4 +94,13 @@ public class AccountService {
     return response;
 
   }
+
+  public AccountResponse getAccount(String accountNumber) {
+
+    AccountResponse account = accountRepository.findByAccountNumber(accountNumber)
+        .orElseThrow(() -> new RuntimeErrorException(null, "Account not found"));
+
+    return account;
+  }
+
 }
