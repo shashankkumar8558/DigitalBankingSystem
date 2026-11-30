@@ -54,3 +54,5 @@ body --> The actual response of payload (Your DTO, String, etc..)
 5. let's use builder pattern for ResponseEnitity which is just chainanle alternative of the constructor each method returns a BodyBuilder or (HeaderBuilder) so we can chain calls.
 
 6. today i'll learn about jpaRepository and HLD and LLD about this project.
+
+7. orElseThrow() --> This acts like a Factory, which means that it throws object but only exception objects so for throwing the Exception or Error it need a supplier like new RuntimeError(); and it will throw this Error object orElseThrow(() -> new RuntimeError("message"));

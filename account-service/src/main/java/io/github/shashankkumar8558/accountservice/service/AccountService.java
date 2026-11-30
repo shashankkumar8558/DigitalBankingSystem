@@ -3,8 +3,6 @@ package io.github.shashankkumar8558.accountservice.service;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 
-import javax.management.RuntimeErrorException;
-
 import org.springframework.stereotype.Service;
 
 import io.github.shashankkumar8558.accountservice.dto.AccountResponse;
@@ -25,6 +23,13 @@ public class AccountService {
 
   private static SecureRandom secureRandom;
 
+  // This Method is called by the AccountController which takes request as a
+  // parameter which means this request contains all the values that are filled by
+  // the end-user who wants to create an account.
+
+  // we are first confirming that this account already exists or not if it dosen't
+  // then only we will create new Account by setting fields in Account Entity ..
+  // else we throw new RunTimeException()..
   public AccountResponse createAccount(CreateAccountRequest request) {
 
     log.info("Creating account for this: {}", request);
@@ -58,6 +63,8 @@ public class AccountService {
     return mapToResponse(savedAccount);
   }
 
+  // This method is used for generating 12 digit unique number for the
+  // AccountNumber of every Account...
   private String generateAccountNumber() {
 
     String accountNumber;
@@ -72,35 +79,70 @@ public class AccountService {
     return accountNumber;
   }
 
+  // This just maps the Account which is an Entity to a DTO (Data Transfer
+  // Object)....
+  // It takes accountNumber as a parameter and simply sets the values of the field
+  // from the Account Entity.
   private AccountResponse mapToResponse(Account savedAccount) {
 
     AccountResponse response = new AccountResponse();
-    try {
-      response.setId(savedAccount.getId());
-      response.setAccountHolderName(savedAccount.getAccountHolderName());
-      response.setAccountNumber(savedAccount.getAccountNumber());
-      response.setAccountType(savedAccount.getAccountType());
-      response.setBalance(savedAccount.getBalance());
-      response.setEmail(savedAccount.getEmail());
-      response.setPhone(savedAccount.getPhone());
-      response.setDailyTransactionLimit(savedAccount.getDailyTransactionLimit());
-      response.setCreateAt(savedAccount.getCreateAt());
-      response.setStatus(savedAccount.getStatus());
 
-    } catch (Exception e) {
-      throw new UnsupportedOperationException("Unimplemented method 'mapToResponse'");
-    }
+    response.setId(savedAccount.getId());
+    response.setAccountHolderName(savedAccount.getAccountHolderName());
+    response.setAccountNumber(savedAccount.getAccountNumber());
+    response.setAccountType(savedAccount.getAccountType());
+    response.setBalance(savedAccount.getBalance());
+    response.setEmail(savedAccount.getEmail());
+    response.setPhone(savedAccount.getPhone());
+    response.setDailyTransactionLimit(savedAccount.getDailyTransactionLimit());
+    response.setCreateAt(savedAccount.getCreateAt());
+    response.setStatus(savedAccount.getStatus());
 
     return response;
 
   }
 
+  // First it finds the account by accountNumber and then if it dosen't exist it
+  // (throws new RunTimeException) object else map that account Entity to
+  // AccountResponse DTO.
   public AccountResponse getAccount(String accountNumber) {
 
-    AccountResponse account = accountRepository.findByAccountNumber(accountNumber)
-        .orElseThrow(() -> new RuntimeErrorException(null, "Account not found"));
+    Account account = accountRepository.findByAccountNumber(accountNumber)
+        .orElseThrow(() -> new RuntimeException("Account not found" + accountNumber));
 
-    return account;
+    return mapToResponse(account);
   }
 
+  // Via accountNumber it Directly gets the balance and returns it and this method
+  // is called by AccountController.
+  public BigDecimal getBalance(String accountNumber) {
+
+    BigDecimal balance = accountRepository.getBalanceByAccountNumber(accountNumber);
+
+    return balance;
+  }
+
+  // this method was called by the Kafka when fraud is detected.
+  // it takes accountNumber and first checks that account exists or not and if it
+  // exists then it checks the status of the Account if it's already BLOCKED then
+  // it simply returns else blocks the Account...
+
+  public void blockedAccount(String accountNumber) {
+
+    String status = accountRepository.getAccountStatus(accountNumber);
+
+    if (status == null)
+      throw new RuntimeException("Account not found." + accountNumber);
+
+    if ("BLOCKED".equals(status))
+      return;
+
+    accountRepository.blockAccount(accountNumber);
+  }
+
+  // SAGA Starts Here...
+
+  // deductBalance
+
+  // creditBalance
 }
