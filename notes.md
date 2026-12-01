@@ -55,4 +55,14 @@ body --> The actual response of payload (Your DTO, String, etc..)
 
 6. today i'll learn about jpaRepository and HLD and LLD about this project.
 
+JPARepository<first-paramter : Entity which i'm working with , second-parameter : data type of the primaryKey of the Entity i'm working with>
+
+it gives us the feature of not writing the database query by creating a query on the basis of methods and it's paramter, we can also create our own custom methods that follow certain naming convention and pass paramters which are actually present in Entity and JPA will create that query for us.
+
+Method name = a "sentence" in a restricted grammar (find, get, is, exists, count + By + field names + optional operators like And, Like, GreaterThan, In, Between, etc.)
+
+eg :- findBy<FieldName>, findBy<Field1>And<Field2>, findBy<Field>Like, findBy<Field>GreaterThan, is<...>Exist / existsBy<Field>, get<Field>By<Field>
+
 7. orElseThrow() --> This acts like a Factory, which means that it throws object but only exception objects so for throwing the Exception or Error it need a supplier like new RuntimeError(); and it will throw this Error object orElseThrow(() -> new RuntimeError("message"));
+
+8.what is Hibernate and what is @Transactional and why do we even need these ??!!

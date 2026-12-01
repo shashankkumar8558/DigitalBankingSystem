@@ -142,7 +142,50 @@ public class AccountService {
 
   // SAGA Starts Here...
 
-  // deductBalance
+  // deductBalance from sender account and it's called by Transaction Service
 
-  // creditBalance
+  // before deducting any amount from the user first we will have to confirm that
+  // this user is having balance greater than the amount that we are about to
+  // deduct..
+
+  public void deductBalance(String accountNumber, BigDecimal amount) {
+    log.info("Deducting balance from Account : ", accountNumber);
+
+    Account account = accountRepository.findByAccountNumber(accountNumber)
+        .orElseThrow(() -> new RuntimeException("Account Not Found !" + accountNumber));
+
+    // checking if the Account is Active or not...
+    if (account.getStatus() != AccountStatus.ACTIVE) {
+      throw new RuntimeException("Account is not Active" + accountNumber);
+    }
+
+    if (account.getBalance().compareTo(amount) < 0) {
+      throw new RuntimeException("Insufficient Funds " + accountNumber);
+    }
+
+    account.setBalance(account.getBalance().subtract(amount));
+
+    accountRepository.save(account);
+
+    log.info("Amount Deducted Successfully !", account.getBalance());
+  }
+
+  // creditBalance is called by Transaction service via kafka and this method will
+  // be called
+  // when the reciever will recieve the amount.
+
+  public void creditBalance(String accountNumber, BigDecimal amount) {
+
+    log.info("Crediting this Account : ", accountNumber);
+
+    Account account = accountRepository.findByAccountNumber(accountNumber)
+        .orElseThrow(() -> new RuntimeException("Account not found !" + accountNumber));
+
+    account.setBalance(account.getBalance().add(amount));
+
+    accountRepository.save(account);
+
+    log.info("Account Got Credited, New Balance !", account.getBalance());
+
+  }
 }
