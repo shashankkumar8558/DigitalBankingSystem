@@ -66,3 +66,9 @@ eg :- findBy<FieldName>, findBy<Field1>And<Field2>, findBy<Field>Like, findBy<Fi
 7. orElseThrow() --> This acts like a Factory, which means that it throws object but only exception objects so for throwing the Exception or Error it need a supplier like new RuntimeError(); and it will throw this Error object orElseThrow(() -> new RuntimeError("message"));
 
 8.what is Hibernate and what is @Transactional and why do we even need these ??!!
+
+Hibernate is just an ORM (Object Relational Mapping) which just translates the Java object to SQL.
+
+@Transactional works via a proxy (a wrapper Spring creates around your class). When you call this.methodB(), you're calling the method directly on the object, skipping the proxy. So methodB's @Transactional is ignored.
+
+Fix: Call it from a different bean, or inject your own bean and call through that.
