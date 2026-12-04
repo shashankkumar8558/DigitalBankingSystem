@@ -1,5 +1,5 @@
-spring:
-  application:
-    name: account-service
-  datasource:
-    url:
+# spring:
+#   application:
+#     name: account-service
+#   datasource:
+#     url:
