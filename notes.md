@@ -72,3 +72,9 @@ Hibernate is just an ORM (Object Relational Mapping) which just translates the J
 @Transactional works via a proxy (a wrapper Spring creates around your class). When you call this.methodB(), you're calling the method directly on the object, skipping the proxy. So methodB's @Transactional is ignored.
 
 Fix: Call it from a different bean, or inject your own bean and call through that.
+
+9. do you know why i've used Volume in docker-compose.yml ??!! --> because i want my data to persist even when the docker service gets down...
+
+because right now it's getting stored in my personel PC .... and yes whenever docker service runs... all the service creates their own container and all the container occupies memory from my local machine and as soon as those services stops .. memory releases...
+
+10.

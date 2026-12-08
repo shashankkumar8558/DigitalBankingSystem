@@ -34,7 +34,7 @@ public class AccountService {
 
     log.info("Creating account for this: {}", request);
 
-    if (accountRepository.isAccountExist(request.getEmail())) {
+    if (accountRepository.existsByEmail(request.getEmail())) {
       throw new RuntimeException("Account Already Exists for Email" + request.getEmail());
     }
 
@@ -74,7 +74,7 @@ public class AccountService {
       long number = secureRandom.nextLong(1000000000000L);
 
       accountNumber = String.format("%012d", number);
-    } while (accountRepository.isAccountNumberExist(accountNumber)); // until accountNumber is present in DB
+    } while (accountRepository.existsByAccountNumber(accountNumber)); // until accountNumber is present in DB
 
     return accountNumber;
   }
@@ -129,15 +129,16 @@ public class AccountService {
 
   public void blockedAccount(String accountNumber) {
 
-    String status = accountRepository.getAccountStatus(accountNumber);
+    log.info("Blocking account : ", accountNumber);
 
-    if (status == null)
-      throw new RuntimeException("Account not found." + accountNumber);
+    Account account = accountRepository.findByAccountNumber(accountNumber)
+        .orElseThrow(() -> new RuntimeException("Account now found" + accountNumber));
 
-    if ("BLOCKED".equals(status))
-      return;
+    account.setStatus(AccountStatus.BLOCKED);
 
-    accountRepository.blockAccount(accountNumber);
+    accountRepository.save(account);
+
+    log.info("Account blocked : ", accountNumber);
   }
 
   // SAGA Starts Here...

@@ -9,15 +9,13 @@ import java.util.Optional;
 
 public interface AccountRepository extends JpaRepository<Account, String> {
 
-  boolean isAccountExist(String email);
+  boolean existsByEmail(String email);
 
-  boolean isAccountNumberExist(String accountNumber);
+  boolean existsByAccountNumber(String accountNumber);
 
   Optional<Account> findByAccountNumber(String accountNumber);
 
   BigDecimal getBalanceByAccountNumber(String accountNumber);
 
-  String getAccountStatus(String accountNumber);
-
-  void blockAccount(String accountNumber);
+  String getAccountStatusByAccountNumber(String accountNumber);
 }
