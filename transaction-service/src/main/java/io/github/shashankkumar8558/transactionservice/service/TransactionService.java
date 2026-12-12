@@ -16,6 +16,22 @@ public class TransactionService {
 
   private final TransactionRepository transactionRepository;
 
+  // KAFKA TOPICS
+
+  private static final String TRANSACTION_INITIATED_TOPIC = "transaction.initiated";
+  private static final String TRANSACTION_COMPLETED_TOPIC = "transaction.completed";
+  private static final String TRANSACTION_REFUNDED_TOPIC = "transaction.refunded";
+
+  // SAGA step-1
+  // Initiate transfer from sender to receiver
+  // deduct money from sender via feign ... and add that amount to receiver
+  // account
+  // in between this transfer we will do verification and on the response of the
+  // verification we will decide that which SAGA step to perform next..
+
+  // save transaction status as PROCESSING and
+  // PUBLISH that event to kafka for FRAUD verification
+
   public TransactionResponse transfer(TransferRequest request) {
 
     Transaction transaction = new Transaction();
