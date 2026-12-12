@@ -29,6 +29,9 @@ public class Transaction {
   private String id;
 
   @Column(nullable = false)
+  private String referenceNumber;
+
+  @Column(nullable = false)
   private String senderAccountNumber;
 
   @Column(nullable = false)

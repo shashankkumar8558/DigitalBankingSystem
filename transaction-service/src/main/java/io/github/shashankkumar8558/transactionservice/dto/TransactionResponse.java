@@ -17,6 +17,8 @@ public class TransactionResponse {
 
   private String id;
 
+  private String referenceNumber;
+
   private String senderAccountNumber;
 
   private String receiverAccountNumber;

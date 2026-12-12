@@ -1,10 +1,17 @@
 package io.github.shashankkumar8558.transactionservice.service;
 
+import java.util.UUID;
+
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import io.github.shashankkumar8558.transactionservice.client.AccountServiceClient;
 import io.github.shashankkumar8558.transactionservice.dto.TransactionResponse;
 import io.github.shashankkumar8558.transactionservice.dto.TransferRequest;
 import io.github.shashankkumar8558.transactionservice.entity.Transaction;
+import io.github.shashankkumar8558.transactionservice.entity.TransactionStatus;
+import io.github.shashankkumar8558.transactionservice.entity.TransactionType;
+import io.github.shashankkumar8558.transactionservice.event.TransactionInitiatedEvent;
 import io.github.shashankkumar8558.transactionservice.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +22,9 @@ import lombok.extern.slf4j.Slf4j;
 public class TransactionService {
 
   private final TransactionRepository transactionRepository;
+  private final AccountServiceClient accountServiceClient;
 
+  private final KafkaTemplate<String, Object> kafkaTemplate; // <Topic, Data>
   // KAFKA TOPICS
 
   private static final String TRANSACTION_INITIATED_TOPIC = "transaction.initiated";
@@ -34,18 +43,40 @@ public class TransactionService {
 
   public TransactionResponse transfer(TransferRequest request) {
 
+    log.info("SAGA START transfer: {} --> {} amount {}", request.getSenderAccountNumber(),
+        request.getReceiverAccountNumber(), request.getAmount());
+
+    // Deducting amount from sender's account
+    accountServiceClient.deductBalance(request.getSenderAccountNumber(), request.getAmount());
+
+    // Crediting amount in receiver's account
+    accountServiceClient.creditBalance(request.getReceiverAccountNumber(), request.getAmount());
+
     Transaction transaction = new Transaction();
 
     transaction.setSenderAccountNumber(request.getSenderAccountNumber());
     transaction.setReceiverAccountNumber(request.getReceiverAccountNumber());
     transaction.setAmount(request.getAmount());
-    transaction.setType();// to do
-    transaction.setStatus();// to do
+    transaction.setType(TransactionType.TRANSFER);// to do
+    transaction.setStatus(TransactionStatus.PROCESSING);// to do
     transaction.setDescription(request.getDescription());
+    transaction.setReferenceNumber(UUID.randomUUID().toString());
 
-    transactionRepository.save(transaction);
+    // Transaction saved as processing...
+    Transaction savedTransaction = transactionRepository.save(transaction);
 
-    return mappingToResponseFromEntity(transaction);
+    TransactionInitiatedEvent event = new TransactionInitiatedEvent(
+        savedTransaction.getId(),
+        savedTransaction.getSenderAccountNumber(),
+        savedTransaction.getReceiverAccountNumber(),
+        savedTransaction.getAmount(),
+        savedTransaction.getDescription());
+
+    // SAGA STEP-2 TransactionInitiatedEvent published in kafka
+    kafkaTemplate.send(TRANSACTION_INITIATED_TOPIC, savedTransaction.getId(), event);
+    log.info("SAGA STEP-2 TransactionInitiatedEvent published in kafka", savedTransaction.getId());
+
+    return mappingToResponseFromEntity(savedTransaction);
   }
 
   // need mapping so that it takes entity and return DTO
@@ -63,6 +94,7 @@ public class TransactionService {
     response.setFailureReason(transaction.getFailureReason());
     response.setCreatedAt(transaction.getCreatedAt());
     response.setCompletedAt(transaction.getCompletedAt());
+    response.setReferenceNumber(transaction.getReferenceNumber());
 
     return response;
   }
