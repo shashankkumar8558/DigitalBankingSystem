@@ -46,11 +46,14 @@ public class TransactionController {
     return ResponseEntity.ok(transactionservice.getTransactionHistory(accountNumber));
   }
 
-  @PostMapping("/{transactionId}/verify")
-  public ResponseEntity<TransactionResponse> verifyOtp(@PathVariable String transactionId, @RequestParam String otp) {
-    log.info("OTP verification for transaction -> ", transactionId);
+  // This is the last step ... this endpoint will get hit when fraud detection is
+  // done and when notification service is also done with the OTP
+  // @PostMapping("/{transactionId}/verify")
+  // public ResponseEntity<TransactionResponse> verifyOtp(@PathVariable String
+  // transactionId, @RequestParam String otp) {
+  // log.info("OTP verification for transaction -> ", transactionId);
 
-    return ResponseEntity.ok(transactionservice.verifyOtp(transactionId, otp));
-  }
+  // return ResponseEntity.ok(transactionservice.verifyOtp(transactionId, otp));
+  // }
 
 }

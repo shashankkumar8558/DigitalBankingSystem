@@ -1,6 +1,9 @@
 package io.github.shashankkumar8558.transactionservice.service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -97,5 +100,45 @@ public class TransactionService {
     response.setReferenceNumber(transaction.getReferenceNumber());
 
     return response;
+  }
+
+  public TransactionResponse getTransaction(String transactionId) {
+    log.info("Fetching Transaction of {}", transactionId);
+
+    return mappingToResponseFromEntity(transactionRepository.findById(transactionId)
+        .orElseThrow(() -> new RuntimeException("There is no Transaction !" + transactionId)));
+  }
+
+  public List<TransactionResponse> getTransactionHistory(String accountNumber) {
+    log.info("Fetching Transaction History for accountNumber : ", accountNumber);
+
+    // ------------------------ simple way to do it -------------------------------
+
+    // List<Transaction> transactionList =
+    // transactionRepository.findBySenderAccountNumberOrderByCreatedAtDesc(accountNumber);
+
+    // List<TransactionResponse> historyList = new ArrayList<>();
+
+    // for(int i = 0; i < transactionList.size(); i++){
+    // historyList.add(mappingToResponseFromEntity(transactionList.get(i)));
+    // }
+
+    // return historyList;
+
+    // ----------------------------- professional way to do it
+    // --------------------------------------
+
+    // transactionRepository.findBySenderAccountNumberOrderByCreatedAtDesc(accountNumber)
+    // --> this returns List of Transaction Entity
+
+    // then we convert that List<Transaction> to stream , and then we are using
+    // map() method for accessing Transaction inside List one-by-one and convert
+    // them into TransactionResponse which is a DTO.....
+
+    // then after doing our job at the end we convert back our stream() to List<> by
+    // using .collect(Collectors.toList());
+
+    return transactionRepository.findBySenderAccountNumberOrderByCreatedAtDesc(accountNumber).stream()
+        .map(this::mappingToResponseFromEntity).collect(Collectors.toList());
   }
 }
