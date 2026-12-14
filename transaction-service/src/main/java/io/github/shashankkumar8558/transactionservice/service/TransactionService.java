@@ -77,6 +77,24 @@ public class TransactionService {
         savedTransaction.getDescription());
 
     // SAGA STEP-2 TransactionInitiatedEvent published in kafka
+
+    // "1234" : {
+    // "id" = "1234",
+    // "senderAccountNumber" = "123456789",
+    // "receiverAccountNumber" = "999999999",
+    // "amount" = 1500.000,
+    // "description" = "this is my first transaction"
+    // }
+
+    // this is the data that will get published and here the KEY--> "1234" is a
+    // Kafka key ("1234") and it is invisible to @Payload; it's only used internally
+    // by Kafka for partitioning.
+
+    // so we will only receive value part in @Payload and that too in Deserialized
+    // form.
+
+    // kafkaTemplate.send(TOPIC, Key(for kakfa internal partitioning),
+    // value(Object));---> it publishes the data in serialized manner.
     kafkaTemplate.send(TRANSACTION_INITIATED_TOPIC, savedTransaction.getId(), event);
     log.info("SAGA STEP-2 TransactionInitiatedEvent published in kafka", savedTransaction.getId());
 
