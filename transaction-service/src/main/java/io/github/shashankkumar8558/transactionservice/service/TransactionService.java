@@ -53,7 +53,8 @@ public class TransactionService {
     accountServiceClient.deductBalance(request.getSenderAccountNumber(), request.getAmount());
 
     // Crediting amount in receiver's account
-    accountServiceClient.creditBalance(request.getReceiverAccountNumber(), request.getAmount());
+    // accountServiceClient.creditBalance(request.getReceiverAccountNumber(),
+    // request.getAmount());
 
     Transaction transaction = new Transaction();
 
