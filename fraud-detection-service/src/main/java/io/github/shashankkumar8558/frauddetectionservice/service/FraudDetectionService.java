@@ -29,6 +29,6 @@ public class FraudDetectionService {
     BigDecimal senderAccountBalance = accountServiceClient.getBalance(senderAccountNumber);
 
     // Fraud transaction DETECTION....
-
+    performFraudCheck(senderAccountNumber, senderAccountBalance, amount);
   }
 }
