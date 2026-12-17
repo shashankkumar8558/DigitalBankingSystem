@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 import io.github.shashankkumar8558.frauddetectionservice.client.AccountServiceClient;
+import io.github.shashankkumar8558.frauddetectionservice.model.FraudCheckResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -29,6 +30,13 @@ public class FraudDetectionService {
     BigDecimal senderAccountBalance = accountServiceClient.getBalance(senderAccountNumber);
 
     // Fraud transaction DETECTION....
-    performFraudCheck(senderAccountNumber, senderAccountBalance, amount);
+    FraudCheckResult check = performFraudCheck(senderAccountNumber, senderAccountBalance, amount);
+
+    // receiving the (result and reason) from performFraudCheck and storing it into
+    // check type variable and i'll access it by check.result and check.reason
+    if (check.result) {
+      log.info("Suspicious transaction detected ! {}" + "reason : {} Requesting OTP verification", transactionId,
+          check.reason);
+    }
   }
 }
