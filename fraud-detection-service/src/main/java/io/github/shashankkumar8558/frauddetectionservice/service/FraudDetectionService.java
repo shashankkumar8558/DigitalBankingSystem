@@ -42,7 +42,7 @@ public class FraudDetectionService {
 
     // receiving the (result and reason) from performFraudCheck and storing it into
     // check type variable and i'll access it by check.result and check.reason
-    if (check.isResult()) {
+    if (check.isFraud()) {
       log.info("Suspicious transaction detected ! {}" + "reason : {} Requesting OTP verification", transactionId,
           check.getReason());
       // Now i'll have to publish the kafkaEvent
@@ -74,8 +74,27 @@ public class FraudDetectionService {
   public FraudCheckResult performFraudCheck(String senderAccountNumber, BigDecimal senderAccountBalance,
       BigDecimal amount) {
 
-    FraudCheckResult result = new FraudCheckResult();
+    // pattern 1 : velocity check -> if 5 transaction happend under 1 minute...
+    if (isVelocityExceeded(senderAccountNumber)) {
+      return new FraudCheckResult(
+          true,
+          "To many transaction in 60 sec" + "- Velocity limit exceeded");
+    }
+    // pattern 2 : avg transaction check -> if the current transaction is 3x more
+    // than
+    // the previous avg transaction amount of the user
+    if (isAmountSuspicious(senderAccountNumber)) {
+      return new FraudCheckResult(
+          true,
+          "Unusual transaction amount" + "- exceeds 3x your average");
+    }
+    // pattern 3 : balance % -> if the transaction is 90% of the balance
+    if (senderAccountBalance.compareTo(BigDecimal.ZERO) && isBalanceCheckFailed(senderAccountBalance, amount)) {
+      return new FraudCheckResult(
+          true,
+          "Transaction exceeds 90% of account's balance.");
+    }
 
-    return result;
+    return new FraudCheckResult(false, null);
   }
 }

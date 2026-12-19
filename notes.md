@@ -77,4 +77,6 @@ Fix: Call it from a different bean, or inject your own bean and call through tha
 
 because right now it's getting stored in my personel PC .... and yes whenever docker service runs... all the service creates their own container and all the container occupies memory from my local machine and as soon as those services stops .. memory releases...
 
-10.
+10. so why i'm using Kafka in this project ??!! one reason is to learn and tunderstand the use case but the another reason is because it decouples the transaction producer to N downstream consumer and provide a durable and replayable event log for audit, and it also absorbs the sudden trafic burst -- while the database remains the only source of truth..
+
+11.

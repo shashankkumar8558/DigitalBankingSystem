@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FraudCheckResult {
-  private boolean result;
+  private boolean fraud;
 
   private String reason;
 }
