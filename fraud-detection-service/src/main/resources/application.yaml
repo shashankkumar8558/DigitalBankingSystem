@@ -1,3 +1,6 @@
+fraud:
+  max-transactions-perMinute: 5
+
 spring:
   application:
     name: fraud-detection-service

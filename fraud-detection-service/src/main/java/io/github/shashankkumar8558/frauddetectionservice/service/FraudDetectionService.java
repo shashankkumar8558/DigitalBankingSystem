@@ -3,7 +3,10 @@ package io.github.shashankkumar8558.frauddetectionservice.service;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +24,10 @@ public class FraudDetectionService {
   private final KafkaTemplate<String, Object> kafkaTemplate;
   private static final String VERIFICATION_REQUIRED_TOPIC = "verification.required";
   private static final String FRAUD_CHECK_CLEAN_RESULT_TOPIC = "fraud.check.clean";
+  private final RedisTemplate<String, String> redisTemplate;
+
+  @Value("${fraud.max-transaction-perMinute}")
+  private int maxTransactionPerMinute;
 
   public void checkTransaction(Map<String, Object> initiatedTransaction) {
 
@@ -89,12 +96,24 @@ public class FraudDetectionService {
           "Unusual transaction amount" + "- exceeds 3x your average");
     }
     // pattern 3 : balance % -> if the transaction is 90% of the balance
-    if (senderAccountBalance.compareTo(BigDecimal.ZERO) && isBalanceCheckFailed(senderAccountBalance, amount)) {
+    if (senderAccountBalance.compareTo(BigDecimal.ZERO) > 0 && isBalanceCheckFailed(senderAccountBalance, amount)) {
       return new FraudCheckResult(
           true,
           "Transaction exceeds 90% of account's balance.");
     }
 
     return new FraudCheckResult(false, null);
+  }
+
+  private boolean isVelocityExceeded(String accountNumber) {
+
+    String key = "fraud velocity :" + accountNumber;
+    Long count = redisTemplate.opsForValue().increment(key);
+
+    if (count != null && count == 1) {
+      redisTemplate.expire(key, 60, TimeUnit.SECONDS);
+    }
+
+    return count != null && count > maxTransactionPerMinute;
   }
 }
