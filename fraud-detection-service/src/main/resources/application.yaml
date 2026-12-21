@@ -1,5 +1,7 @@
 fraud:
   max-transactions-perMinute: 5
+  suspicious-amount-multiplier: 3
+  max-amount-percentage: 0.9
 
 spring:
   application:

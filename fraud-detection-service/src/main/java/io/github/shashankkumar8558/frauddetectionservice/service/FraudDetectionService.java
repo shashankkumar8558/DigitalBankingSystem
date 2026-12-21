@@ -1,6 +1,7 @@
 package io.github.shashankkumar8558.frauddetectionservice.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -28,6 +29,12 @@ public class FraudDetectionService {
 
   @Value("${fraud.max-transaction-perMinute}")
   private int maxTransactionPerMinute;
+
+  @Value("${fraud.suspicious-amount-multiplier}")
+  private double suspiciousAmountMultiplier;
+
+  @Value("${fraud.max-amount-percentage}")
+  private double maxAmountPercentage;
 
   public void checkTransaction(Map<String, Object> initiatedTransaction) {
 
@@ -90,7 +97,7 @@ public class FraudDetectionService {
     // pattern 2 : avg transaction check -> if the current transaction is 3x more
     // than
     // the previous avg transaction amount of the user
-    if (isAmountSuspicious(senderAccountNumber)) {
+    if (isAmountSuspicious(senderAccountNumber, amount)) {
       return new FraudCheckResult(
           true,
           "Unusual transaction amount" + "- exceeds 3x your average");
@@ -115,5 +122,32 @@ public class FraudDetectionService {
     }
 
     return count != null && count > maxTransactionPerMinute;
+  }
+
+  private boolean isAmountSuspicious(String senderAccountNumber, BigDecimal amount) {
+
+    String avgKey = "fraud:avg_amount" + senderAccountNumber;
+    String avgValue = redisTemplate.opsForValue().get(avgKey);
+
+    if (avgValue == null) {
+      redisTemplate.opsForValue().set(avgKey, amount.toString());
+      return false;
+    }
+
+    BigDecimal avgAmount = new BigDecimal(avgValue);
+    BigDecimal threshHold = avgAmount.multiply(BigDecimal.valueOf(suspiciousAmountMultiplier));
+
+    BigDecimal newAvg = avgAmount.add(amount).divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
+
+    redisTemplate.opsForValue().set(avgKey, newAvg.toString());
+
+    return amount.compareTo(threshHold) > 0;
+  }
+
+  private boolean isBalanceCheckFailed(BigDecimal senderAccountBalance, BigDecimal amount) {
+
+    BigDecimal maxAllowed = senderAccountBalance.multiply(BigDecimal.valueOf(maxAmountPercentage));
+
+    return maxAllowed.compareTo(amount) < 0;
   }
 }
